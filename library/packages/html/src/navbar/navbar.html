@@ -1,0 +1,140 @@
+<header data-el="header-1">
+  <template data-el="show">
+    <template data-el="div-1"><!-- props.logo --></template>
+  </template>
+  <nav role="navigation" data-el="nav-1">
+    <template data-el="div-2"><!-- props.links --></template>
+    <div class="button-group stacked margin-top-l mobile-only">
+      <template data-el="div-3"><!-- props.actions --></template>
+    </div>
+  </nav>
+  <div class="button-group">
+    <div class="hide-on-mobile">
+      <template data-el="div-4"><!-- props.actions --></template>
+    </div>
+    <button
+      class="button ghost compact nav-hamburger"
+      aria-label="Show menu"
+      data-el="button-1"
+    >
+      <span class="fa-solid fa-bars icon m"></span>
+    </button>
+  </div>
+</header>
+<script>
+  (() => {
+    const state = {
+      isMobileMenuOpen: false,
+      toggleMenu() {
+        state.isMobileMenuOpen = !state.isMobileMenuOpen;
+        update();
+      },
+      get navClasses() {
+        return `nav-menu ${state.isMobileMenuOpen ? "open" : ""}`;
+      },
+    };
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='header-1']").forEach((el) => {
+        el.className = `nav-container ${props.className || ""}`;
+      });
+
+      document.querySelectorAll("[data-el='show']").forEach((el) => {
+        const whenCondition = props.logo;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='div-1']").forEach((el) => {
+        renderTextNode(el, props.logo);
+      });
+
+      document.querySelectorAll("[data-el='nav-1']").forEach((el) => {
+        el.className = state.navClasses;
+
+        el.setAttribute("data-navigation", true);
+      });
+
+      document.querySelectorAll("[data-el='div-2']").forEach((el) => {
+        renderTextNode(el, props.links);
+      });
+
+      document.querySelectorAll("[data-el='div-3']").forEach((el) => {
+        renderTextNode(el, props.actions);
+      });
+
+      document.querySelectorAll("[data-el='div-4']").forEach((el) => {
+        renderTextNode(el, props.actions);
+      });
+
+      document.querySelectorAll("[data-el='button-1']").forEach((el) => {
+        el.removeEventListener("click", onButton1Click);
+        el.addEventListener("click", onButton1Click);
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Event handler for 'click' event on button-1
+    function onButton1Click(event) {
+      state.toggleMenu();
+    }
+
+    // Update with initial state on first load
+    update();
+
+    function showContent(el) {
+      // https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/content
+      // grabs the content of a node that is between <template> tags
+      // iterates through child nodes to register all content including text elements
+      // attaches the content after the template
+
+      const elementFragment = el.content.cloneNode(true);
+      const children = Array.from(elementFragment.childNodes);
+      children.forEach((child) => {
+        if (el?.scope) {
+          child.scope = el.scope;
+        }
+        if (el?.context) {
+          child.context = el.context;
+        }
+        nodesToDestroy.push(child);
+      });
+      el.after(elementFragment);
+    }
+
+    // Helper text DOM nodes
+    function renderTextNode(el, text) {
+      const textNode = document.createTextNode(text);
+      if (el?.scope) {
+        textNode.scope = el.scope;
+      }
+      if (el?.context) {
+        child.context = el.context;
+      }
+      el.after(textNode);
+      nodesToDestroy.push(el.nextSibling);
+    }
+  })();
+</script>

@@ -1,0 +1,116 @@
+<template data-el="show">
+  <h1 data-el="h1-1"><slot></slot></h1>
+</template>
+<template data-el="show-2">
+  <h2 data-el="h2-1"><slot></slot></h2>
+</template>
+<template data-el="show-3">
+  <h3 data-el="h3-1"><slot></slot></h3>
+</template>
+<template data-el="show-4">
+  <h4 data-el="h4-1"><slot></slot></h4>
+</template>
+<script>
+  (() => {
+    const state = {
+      get classes() {
+        const color = props.color === "accent" ? "color-accent" : "";
+        const margin = props.noMargin ? "no-top-margin" : "";
+        const balanced = props.level === 1 ? "balanced" : ""; // h1 usually has balanced
+
+        return `${color} ${margin} ${balanced} ${props.className || ""}`;
+      },
+    };
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='show']").forEach((el) => {
+        const whenCondition = props.level === 1;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='h1-1']").forEach((el) => {
+        el.className = state.classes;
+      });
+
+      document.querySelectorAll("[data-el='show-2']").forEach((el) => {
+        const whenCondition = !props.level || props.level === 2;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='h2-1']").forEach((el) => {
+        el.className = state.classes;
+      });
+
+      document.querySelectorAll("[data-el='show-3']").forEach((el) => {
+        const whenCondition = props.level === 3;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='h3-1']").forEach((el) => {
+        el.className = state.classes;
+      });
+
+      document.querySelectorAll("[data-el='show-4']").forEach((el) => {
+        const whenCondition = props.level === 4;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='h4-1']").forEach((el) => {
+        el.className = state.classes;
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Update with initial state on first load
+    update();
+
+    function showContent(el) {
+      // https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/content
+      // grabs the content of a node that is between <template> tags
+      // iterates through child nodes to register all content including text elements
+      // attaches the content after the template
+
+      const elementFragment = el.content.cloneNode(true);
+      const children = Array.from(elementFragment.childNodes);
+      children.forEach((child) => {
+        if (el?.scope) {
+          child.scope = el.scope;
+        }
+        if (el?.context) {
+          child.context = el.context;
+        }
+        nodesToDestroy.push(child);
+      });
+      el.after(elementFragment);
+    }
+  })();
+</script>

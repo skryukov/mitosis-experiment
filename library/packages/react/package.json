@@ -9,6 +9,11 @@
   "module": "./src/index.ts",
   "svelte": "./src/index.ts",
   "exports": {
+    "./launchkit.css": {
+      "import": "./src/launchkit.css",
+      "require": "./src/launchkit.css"
+
+    },
     "./src": {
       "import": "./src/index.ts",
       "require": "./src/index.ts"

@@ -1,0 +1,50 @@
+<p data-el="p-1"><slot></slot></p>
+<script>
+  (() => {
+    const state = {
+      get classes() {
+        const size = props.size || "m";
+        const variant = props.variant === "secondary" ? "secondary" : "";
+        const weight = props.weight === "bold" ? "bold" : "";
+        let align = "";
+        if (props.align === "center") align = "text-centered";
+        // 'balanced' is a common utility in this theme for text
+        const balanced = "balanced";
+        return `paragraph ${size} ${variant} ${weight} ${align} ${balanced} ${
+          props.className || ""
+        }`;
+      },
+    };
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='p-1']").forEach((el) => {
+        el.className = state.classes;
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Update with initial state on first load
+    update();
+  })();
+</script>

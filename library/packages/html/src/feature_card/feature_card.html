@@ -1,0 +1,112 @@
+<div data-el="div-1">
+  <div class="feature-heading">
+    <h3 class="color-accent no-top-margin">
+      <template data-el="div-2"><!-- props.title --></template>
+    </h3>
+    <template data-el="show">
+      <p class="paragraph m secondary">
+        <template data-el="div-3"><!-- props.description --></template>
+      </p>
+    </template>
+  </div>
+  <template data-el="show-2">
+    <img loading="lazy" width="100%" data-el="img-1" />
+  </template>
+</div>
+<script>
+  (() => {
+    const state = {};
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='div-1']").forEach((el) => {
+        el.className = `feature-card ${props.className || ""}`;
+      });
+
+      document.querySelectorAll("[data-el='div-2']").forEach((el) => {
+        renderTextNode(el, props.title);
+      });
+
+      document.querySelectorAll("[data-el='show']").forEach((el) => {
+        const whenCondition = props.description;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='div-3']").forEach((el) => {
+        renderTextNode(el, props.description);
+      });
+
+      document.querySelectorAll("[data-el='show-2']").forEach((el) => {
+        const whenCondition = props.imageSrc;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='img-1']").forEach((el) => {
+        el.setAttribute("src", props.imageSrc);
+
+        el.setAttribute("alt", props.imageAlt || props.title);
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Update with initial state on first load
+    update();
+
+    function showContent(el) {
+      // https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/content
+      // grabs the content of a node that is between <template> tags
+      // iterates through child nodes to register all content including text elements
+      // attaches the content after the template
+
+      const elementFragment = el.content.cloneNode(true);
+      const children = Array.from(elementFragment.childNodes);
+      children.forEach((child) => {
+        if (el?.scope) {
+          child.scope = el.scope;
+        }
+        if (el?.context) {
+          child.context = el.context;
+        }
+        nodesToDestroy.push(child);
+      });
+      el.after(elementFragment);
+    }
+
+    // Helper text DOM nodes
+    function renderTextNode(el, text) {
+      const textNode = document.createTextNode(text);
+      if (el?.scope) {
+        textNode.scope = el.scope;
+      }
+      if (el?.context) {
+        child.context = el.context;
+      }
+      el.after(textNode);
+      nodesToDestroy.push(el.nextSibling);
+    }
+  })();
+</script>

@@ -1,0 +1,66 @@
+<details data-el="details-1">
+  <summary class="accordion-toggle">
+    <p class="paragraph m bold">
+      <template data-el="div-1"><!-- props.title --></template>
+    </p>
+    <span class="accordion-chevron fa-solid fa-chevron-down"></span>
+  </summary>
+  <div class="accordion-content"><slot></slot></div>
+</details>
+<script>
+  (() => {
+    const state = {};
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='details-1']").forEach((el) => {
+        el.className = `accordion-item ${props.className || ""}`;
+
+        el.setAttribute("name", props.groupName || "faq");
+
+        el.setAttribute("open", props.isOpen);
+      });
+
+      document.querySelectorAll("[data-el='div-1']").forEach((el) => {
+        renderTextNode(el, props.title);
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Update with initial state on first load
+    update();
+
+    // Helper text DOM nodes
+    function renderTextNode(el, text) {
+      const textNode = document.createTextNode(text);
+      if (el?.scope) {
+        textNode.scope = el.scope;
+      }
+      if (el?.context) {
+        child.context = el.context;
+      }
+      el.after(textNode);
+      nodesToDestroy.push(el.nextSibling);
+    }
+  })();
+</script>

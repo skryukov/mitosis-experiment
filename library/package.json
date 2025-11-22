@@ -3,8 +3,9 @@
   "private": true,
   "scripts": {
     "start": "watch \"npm run build\" ./src",
-    "build": "mitosis build --c mitosis.config.cjs",
-    "lint": "eslint"
+    "lint": "eslint",
+    "copy:css": "cat css/index.css css/tablet.css css/mobile.css > packages/react/src/launchkit.css && cat css/index.css css/tablet.css css/mobile.css > packages/html/src/launchkit.css && cat css/index.css css/tablet.css css/mobile.css > packages/svelte/src/launchkit.css && cat css/index.css css/tablet.css css/mobile.css > packages/vue/src/launchkit.css",
+    "build": "mitosis build && npm run copy:css"
   },
   "type": "module",
   "exports": {

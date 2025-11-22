@@ -1,0 +1,74 @@
+<div data-el="div-1">
+  <div data-el="div-2"></div>
+  <div class="feature-heading">
+    <p class="paragraph m bold">
+      <template data-el="div-3"><!-- props.title --></template>
+    </p>
+    <p class="paragraph m secondary">
+      <template data-el="div-4"><!-- props.description --></template>
+    </p>
+  </div>
+</div>
+<script>
+  (() => {
+    const state = {};
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='div-1']").forEach((el) => {
+        el.className = `card-with-icon ${
+          props.layout === "horizontal" ? "horizontal" : ""
+        } ${props.className || ""}`;
+      });
+
+      document.querySelectorAll("[data-el='div-2']").forEach((el) => {
+        el.className = `${props.iconClass} icon xl color-accent`;
+      });
+
+      document.querySelectorAll("[data-el='div-3']").forEach((el) => {
+        renderTextNode(el, props.title);
+      });
+
+      document.querySelectorAll("[data-el='div-4']").forEach((el) => {
+        renderTextNode(el, props.description);
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Update with initial state on first load
+    update();
+
+    // Helper text DOM nodes
+    function renderTextNode(el, text) {
+      const textNode = document.createTextNode(text);
+      if (el?.scope) {
+        textNode.scope = el.scope;
+      }
+      if (el?.context) {
+        child.context = el.context;
+      }
+      el.after(textNode);
+      nodesToDestroy.push(el.nextSibling);
+    }
+  })();
+</script>

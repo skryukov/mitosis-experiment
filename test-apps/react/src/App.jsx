@@ -1,12 +1,12 @@
-import { AutoComplete, Todos } from '@launchkit-components/library-react';
+import {
+  LandingPage
+} from '@launchkit-components/library-react';
+
+import '@launchkit-components/library-react/launchkit.css';
 
 function App() {
   return (
-    <div>
-      <div>Welcome to React.</div>
-      <AutoComplete />
-      <Todos />
-    </div>
+    <LandingPage/>
   );
 }
 

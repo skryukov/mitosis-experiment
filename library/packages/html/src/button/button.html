@@ -1,0 +1,98 @@
+<template data-el="show">
+  <a data-el="a-1"><slot></slot></a>
+</template>
+<template data-el="show-2">
+  <button data-el="button-1"><slot></slot></button>
+</template>
+<script>
+  (() => {
+    const state = {
+      get classes() {
+        return `button ${props.variant || "primary"} ${
+          props.size === "compact" ? "compact" : ""
+        } ${props.className || ""}`;
+      },
+    };
+    let props = {};
+    let context = null;
+    let nodesToDestroy = [];
+    let pendingUpdate = false;
+
+    function destroyAnyNodes() {
+      // destroy current view template refs before rendering again
+      nodesToDestroy.forEach((el) => el.remove());
+      nodesToDestroy = [];
+    }
+
+    // Function to update data bindings and loops
+    // call update() when you mutate state and need the updates to reflect
+    // in the dom
+    function update() {
+      if (pendingUpdate === true) {
+        return;
+      }
+      pendingUpdate = true;
+
+      document.querySelectorAll("[data-el='show']").forEach((el) => {
+        const whenCondition = props.href;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='a-1']").forEach((el) => {
+        el.setAttribute("href", props.href);
+
+        el.className = state.classes;
+      });
+
+      document.querySelectorAll("[data-el='show-2']").forEach((el) => {
+        const whenCondition = !props.href;
+        if (whenCondition) {
+          showContent(el);
+        }
+      });
+
+      document.querySelectorAll("[data-el='button-1']").forEach((el) => {
+        el.setAttribute("type", props.type || "button");
+
+        el.className = state.classes;
+
+        el.removeEventListener("click", onButton1Click);
+        el.addEventListener("click", onButton1Click);
+      });
+
+      destroyAnyNodes();
+
+      pendingUpdate = false;
+    }
+
+    // Event handler for 'click' event on button-1
+    function onButton1Click(event) {
+      props.onClick?.(event);
+    }
+
+    // Update with initial state on first load
+    update();
+
+    function showContent(el) {
+      // https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/content
+      // grabs the content of a node that is between <template> tags
+      // iterates through child nodes to register all content including text elements
+      // attaches the content after the template
+
+      const elementFragment = el.content.cloneNode(true);
+      const children = Array.from(elementFragment.childNodes);
+      children.forEach((child) => {
+        if (el?.scope) {
+          child.scope = el.scope;
+        }
+        if (el?.context) {
+          child.context = el.context;
+        }
+        nodesToDestroy.push(child);
+      });
+      el.after(elementFragment);
+    }
+  })();
+</script>
